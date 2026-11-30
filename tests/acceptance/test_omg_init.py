@@ -5,7 +5,6 @@ import subprocess
 
 import yaml
 from pytest_bdd import given, parsers, scenarios, then, when
-
 from support.git_repo import Repo
 
 scenarios("omg-init.feature")
@@ -57,7 +56,9 @@ def given_initialized_repository(tmp_path):
 # --- When --------------------------------------------------------------------------------------------------
 
 
-@when(parsers.parse('I run "{command}" from a child directory'), target_fixture="result")
+@when(
+    parsers.parse('I run "{command}" from a child directory'), target_fixture="result"
+)
 def when_run_in_repository(repo_root, repo, command):
     return subprocess.run(
         [
