@@ -33,7 +33,7 @@ canonical documentation and minimal agent guidance without me restructuring it b
 |---|---|---|---|
 | 1 | The `init` skill exists in the plugin's skills directory | Structural scenario | Yes |
 | 2 | The skill runs only when invoked explicitly; the model cannot trigger it on its own | Structural scenario | Yes |
-| 3 | The skill checks for a root `AGENTS.md` before any mutation, and when it exists touches no repository file, reports that initialization was skipped and exits | Structural scenario | Yes |
+| 3 | The skill resolves the Git root from the invocation directory using a read-only lookup, then checks for a root `AGENTS.md` before any mutation, and when it exists touches no repository file, reports that initialization was skipped and exits | Structural scenario | Yes |
 | 4 | The skill creates the visible workspaces `.agents/Governance/` and `.claude/`, preserves their contents, and never ignores them | Structural scenario | Yes |
 | 5 | The skill reuses an existing `doc`, `docs` or `documentation` directory with its spelling, otherwise creates `Documentation/` with `Legal/`, `Product/` and `Technical/` holding `ARCHITECTURE.md`, `BUILDING.md`, `DEPLOYING.md` and `TESTING.md`, and never overwrites a useful existing document | Structural scenario | Yes |
 | 6 | The skill moves rather than duplicates material from `README.md` and `CLAUDE.md` into the Technical documents, and invents nothing | Structural scenario | Yes |
@@ -43,7 +43,7 @@ canonical documentation and minimal agent guidance without me restructuring it b
 | 10 | The skill verifies its result: links resolve, moved subjects are not duplicated, `.agents/` and `.claude/` are not newly ignored, the diff has no lost content, placeholders, absolute paths, machine identity or secrets, and documentation validation runs when the repository has it | Structural scenario | Yes |
 | 11 | The skill reports created, rewritten and preserved files, and does not commit or push unless explicitly requested | Structural scenario | Yes |
 | 12 | The skill runs after `setup` when available but does not depend on it | Structural scenario | Yes |
-| 13 | Given a repository whose root already has `AGENTS.md`, running `/omg:init` changes no file and creates nothing | Claude CLI scenario | No |
+| 13 | Given a repository whose root already has `AGENTS.md`, running `/omg:init` from a child directory with edits permitted changes no file and creates nothing | Claude CLI scenario | No |
 
 Criteria 1 to 12 are checked by reading the skill file; no model call. Criterion 13 needs the real `claude` CLI and
 makes a model call, so it is tagged `@claude_cli` and runs locally only. It works in a disposable directory outside

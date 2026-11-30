@@ -13,7 +13,8 @@ Feature: omg-init
 
   Scenario: The skill exits before any mutation when AGENTS.md already exists
     Given the "init" skill
-    Then its instructions require checking for a root AGENTS.md before any mutation
+    Then its instructions require resolving the Git root before checking for AGENTS.md
+    And its instructions require checking for a root AGENTS.md before any mutation
     And its instructions forbid reading or changing any repository file when it exists
     And its instructions require reporting that initialization was skipped
 
@@ -81,6 +82,7 @@ Feature: omg-init
   Scenario: The skill verifies its result
     Given the "init" skill
     Then its instructions require confirming that links resolve
+    And its instructions require confirming that moved subjects are not duplicated
     And its instructions require confirming that ".agents/" and ".claude/" were not newly ignored
     And its instructions require reviewing the diff for lost content, placeholder text, absolute paths, machine identity and secrets
     And its instructions require running documentation validation when the repository provides it
@@ -97,6 +99,6 @@ Feature: omg-init
   @claude_cli
   Scenario: Running /omg:init in a repository that already has AGENTS.md
     Given a repository whose root already has AGENTS.md
-    When I run "/omg:init" in it
+    When I run "/omg:init" from a child directory
     Then no file changed and nothing was created
     And the reply says initialization was skipped

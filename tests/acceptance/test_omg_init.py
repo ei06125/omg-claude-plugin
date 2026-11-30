@@ -6,6 +6,8 @@ import subprocess
 import yaml
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from support.git_repo import Repo
+
 scenarios("omg-init.feature")
 
 
@@ -43,24 +45,35 @@ def given_skill(repo_root, name):
 @given("a repository whose root already has AGENTS.md", target_fixture="repo")
 def given_initialized_repository(tmp_path):
     assert shutil.which("claude"), "claude CLI not found on PATH"
-    path = tmp_path / "repo"
-    path.mkdir()
+    path = Repo(tmp_path / "repo").path
+    child = path / "child"
+    child.mkdir()
     (path / "AGENTS.md").write_text("# Existing\n")
     (path / "README.md").write_text("# Demo\n\nBuild it with make.\n")
     (path / "CLAUDE.md").write_text("Read AGENTS.md.\n")
-    return {"path": path, "before": snapshot(path)}
+    return {"path": path, "child": child, "before": snapshot(path)}
 
 
 # --- When --------------------------------------------------------------------------------------------------
 
 
-@when(parsers.parse('I run "{command}" in it'), target_fixture="result")
+@when(parsers.parse('I run "{command}" from a child directory'), target_fixture="result")
 def when_run_in_repository(repo_root, repo, command):
     return subprocess.run(
-        ["claude", "--plugin-dir", str(repo_root), "-p", command],
-        cwd=repo["path"],
+        [
+            "claude",
+            "--plugin-dir",
+            str(repo_root),
+            "--permission-mode",
+            "acceptEdits",
+            "-p",
+            command,
+        ],
+        cwd=repo["child"],
         capture_output=True,
         text=True,
+        check=False,
+        timeout=120,
     )
 
 
@@ -75,6 +88,15 @@ def then_skill_exists(repo_root, manifest, name):
 @then("the model cannot invoke it on its own")
 def then_not_model_invocable(skill):
     assert skill["front"].get("disable-model-invocation") is True
+
+
+@then("its instructions require resolving the Git root before checking for AGENTS.md")
+def then_resolves_git_root_first(skill):
+    assert_matches(
+        r"## Exit Guard [^#]*resolve the Git root with the read-only command "
+        r"`git rev-parse --show-toplevel`[^#]*check for `AGENTS\.md` at the repository root",
+        skill,
+    )
 
 
 @then("its instructions require checking for a root AGENTS.md before any mutation")
@@ -257,6 +279,15 @@ def then_preserves_nested(skill):
 @then("its instructions require confirming that links resolve")
 def then_confirms_links(skill):
     assert_matches(r"confirm README and CLAUDE links resolve", skill)
+
+
+@then("its instructions require confirming that moved subjects are not duplicated")
+def then_confirms_no_duplication(skill):
+    assert_matches(
+        r"## Verify [^#]*confirm moved subjects are not substantially duplicated "
+        r"in README\.md or CLAUDE\.md",
+        skill,
+    )
 
 
 @then(

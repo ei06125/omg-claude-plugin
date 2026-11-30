@@ -8,11 +8,13 @@ disable-model-invocation: true
 
 ## Exit Guard
 
+From the invocation directory, resolve the Git root with the read-only command `git rev-parse --show-toplevel`. If root resolution fails, report the error and exit without making changes.
+
 Before setup, discovery, directory creation, or any other mutation, check for `AGENTS.md` at the repository root. If it exists, do not read, rewrite, move, or modify it or any other repository file. Report that initialization was skipped and exit immediately.
 
 ## Initialize
 
-When root `AGENTS.md` does not exist, run after the `setup` skill when available. Do not depend on setup: locate the repository root, inspect Git status, and discover relevant files directly when necessary.
+When root `AGENTS.md` does not exist, run after the `setup` skill when available. Do not depend on setup: use the resolved root, inspect Git status, and discover relevant files directly when necessary.
 
 1. Find root-level and nested `README.md` and `CLAUDE.md` files case-insensitively. Read them before editing and respect nested instructions.
 2. Create the visible repository workspaces `.agents/Governance/` and `.claude/`:
