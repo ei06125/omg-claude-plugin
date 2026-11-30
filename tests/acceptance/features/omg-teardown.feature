@@ -10,7 +10,10 @@ Feature: omg-teardown
   Scenario: The teardown skill runs only when invoked explicitly
     Given the "teardown" skill
     Then the model cannot invoke it on its own
-    And its front matter takes the "session-name" argument
+
+  Scenario: The skill accepts an optional session name
+    Given the "teardown" skill
+    Then its front matter takes the "session-name" argument
 
   Scenario: The skill saves the scripts it created
     Given the "teardown" skill
@@ -18,8 +21,12 @@ Feature: omg-teardown
 
   Scenario: The skill saves the summary into the session directory
     Given the "teardown" skill
-    Then its instructions require saving the summary into "session-$ARGUMENTS" when an argument is given
-    And its instructions require saving the summary into the last "session-$TIMESTAMP/" directory otherwise
+    Then its instructions require saving a named session under ".claude/"
+    And its instructions select the most recently modified session directory when unnamed
+
+  Scenario: The first unnamed session gets a timestamped directory
+    Given the "teardown" skill
+    Then its instructions create a UTC timestamped session directory if none exists
 
   Scenario: The skill saves the summary and cross-session information into the diary
     Given the "teardown" skill
@@ -32,20 +39,23 @@ Feature: omg-teardown
 
   Scenario: The skill saves user profiling data
     Given the "teardown" skill
-    Then its instructions require saving user profiling data into "PEDRO.md"
+    Then its instructions keep the profile at "~/.claude/PEDRO.md" outside Git worktrees
 
-  Scenario Outline: The commit is limited to what the skill wrote
+  Scenario: Sensitive content stays out of session memory and commits
     Given the "teardown" skill
-    Then its instructions state the commit rule "<rule>"
+    Then its instructions omit sensitive content from the summary and notes before saving
+    And its instructions review the exact changes before staging and stop if they cannot be made safe
 
-    Examples:
-      | rule                                                                |
-      | If working on a git repo, commit only the files this teardown wrote |
-      | except PEDRO.md and anything git ignores                            |
-      | Stage them by explicit path                                         |
-      | create a new commit with hooks enabled                              |
-      | never amend                                                         |
-      | do not push                                                         |
+  Scenario: The commit preserves existing user changes
+    Given the "teardown" skill
+    Then its instructions leave pre-existing changes at destination paths untouched
+    And its instructions preserve unrelated staged changes by committing only reviewed paths
+
+  Scenario: A teardown commit contains only eligible changes
+    Given the "teardown" skill
+    Then its instructions exclude the profile, ignored files, and paths outside the worktree
+    And its instructions skip the commit when no eligible changes remain
+    And its instructions keep hooks enabled and neither amend nor push
 
   Scenario: The skill uses the real argument placeholder
     Given the "teardown" skill

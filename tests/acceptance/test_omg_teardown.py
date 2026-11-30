@@ -8,7 +8,7 @@ scenarios("omg-teardown.feature")
 
 
 def read_skill(repo_root, name):
-    text = (repo_root / ".claude" / "skills" / name / "SKILL.md").read_text()
+    text = (repo_root / ".claude" / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
     _, front, body = text.split("---", 2)
     return {"front": yaml.safe_load(front), "body": re.sub(r"\s+", " ", body.strip())}
 
@@ -19,7 +19,7 @@ def assert_matches(pattern, skill):
 
 @given("the omg plugin manifest", target_fixture="manifest")
 def given_manifest(repo_root):
-    return json.loads((repo_root / ".claude-plugin" / "plugin.json").read_text())
+    return json.loads((repo_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
 
 
 @given(parsers.parse('the "{name}" skill'), target_fixture="skill")
@@ -56,26 +56,28 @@ def then_saves_scripts(skill, directory):
     )
 
 
-@then(
-    parsers.parse(
-        'its instructions require saving the summary into "{name}" when an argument is given'
-    )
-)
-def then_saves_named_summary(skill, name):
+@then(parsers.parse('its instructions require saving a named session under "{directory}"'))
+def then_saves_named_summary(skill, directory):
     assert_matches(
-        rf'save a summary of the conversation into "{re.escape(name)}" if "\$ARGUMENTS" is given',
+        r"when `\$ARGUMENTS` is given, save the summary in "
+        rf"`{re.escape(directory)}session-\$ARGUMENTS/`",
         skill,
     )
 
 
-@then(
-    parsers.parse(
-        'its instructions require saving the summary into the last "{name}" directory otherwise'
-    )
-)
-def then_saves_last_summary(skill, name):
+@then("its instructions select the most recently modified session directory when unnamed")
+def then_selects_latest_session(skill):
     assert_matches(
-        rf"otherwise, save a summary of the conversation into the last {re.escape(name)} dir",
+        r"otherwise, use the most recently modified direct `\.claude/session-\*/` directory",
+        skill,
+    )
+    assert_matches(r"breaking ties by lexicographically greatest directory name", skill)
+
+
+@then("its instructions create a UTC timestamped session directory if none exists")
+def then_creates_first_session(skill):
+    assert_matches(
+        r"if none exists, create `\.claude/session-\$DATETIME/`.*current UTC time",
         skill,
     )
 
@@ -113,19 +115,83 @@ def then_saves_long_term(skill):
     )
 
 
-@then(
-    parsers.parse('its instructions require saving user profiling data into "{name}"')
-)
-def then_saves_profile(skill, name):
+@then(parsers.parse('its instructions keep the profile at "{path}" outside Git worktrees'))
+def then_saves_profile(skill, path):
+    assert_matches(rf"save user profiling data .* into `{re.escape(path)}`", skill)
+    assert_matches(r"resolved path is outside any git worktree before writing", skill)
+
+
+@then("its instructions omit sensitive content from the summary and notes before saving")
+def then_omits_sensitive_content(skill):
     assert_matches(
-        rf"save user profiling data \(e\.g\. speech style\) into {re.escape(name)}",
+        r"omit credentials, secrets, private paths, personal data, and production or customer "
+        r"data from the conversation summary and cross-session notes before saving",
         skill,
     )
 
 
-@then(parsers.parse('its instructions state the commit rule "{rule}"'))
-def then_states_commit_rule(skill, rule):
-    assert rule.lower() in skill["body"].lower()
+@then("its instructions review the exact changes before staging and stop if they cannot be made safe")
+def then_reviews_changes(skill):
+    assert_matches(
+        r"before staging, inspect the proposed paths and exact content changes",
+        skill,
+    )
+    assert_matches(r"check scripts as well as summaries and notes", skill)
+    assert_matches(r"redact sensitive content", skill)
+    assert_matches(
+        r"stop without committing if any proposed artifact cannot be made safe",
+        skill,
+    )
+
+
+@then("its instructions leave pre-existing changes at destination paths untouched")
+def then_preserves_destination_edits(skill):
+    assert_matches(
+        r"before writing.*check both the index and working tree for each destination",
+        skill,
+    )
+    assert_matches(
+        r"skip any destination with pre-existing staged, unstaged, or untracked changes",
+        skill,
+    )
+    assert_matches(r"leave those files untouched", skill)
+
+
+@then("its instructions preserve unrelated staged changes by committing only reviewed paths")
+def then_preserves_index(skill):
+    assert_matches(r"stage only the reviewed files by explicit literal path", skill)
+    assert_matches(
+        r"working-tree content for them still matches the staged content",
+        skill,
+    )
+    assert_matches(r"stop if the paths or content differ from what was reviewed", skill)
+    assert_matches(
+        r"git --literal-pathspecs commit --only .* -- <reviewed paths>",
+        skill,
+    )
+    assert_matches(r"preserve unrelated staged changes", skill)
+
+
+@then("its instructions exclude the profile, ignored files, and paths outside the worktree")
+def then_excludes_ineligible_paths(skill):
+    assert_matches(r"only changed files written by this teardown", skill)
+    assert_matches(
+        r"exclude `PEDRO\.md`, git-ignored files .* and paths outside the worktree",
+        skill,
+    )
+
+
+@then("its instructions skip the commit when no eligible changes remain")
+def then_skips_empty_commit(skill):
+    assert_matches(r"skip the commit if no eligible changes remain", skill)
+
+
+@then("its instructions keep hooks enabled and neither amend nor push")
+def then_keeps_commit_safeguards(skill):
+    assert_matches(
+        r"create a new commit with hooks enabled, never amend, and do not push",
+        skill,
+    )
 
 
 @then(parsers.parse('its instructions use the "{placeholder}" placeholder'))
