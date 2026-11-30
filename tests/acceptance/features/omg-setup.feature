@@ -37,7 +37,7 @@ Feature: omg-setup
     Given the "setup" skill
     Then its instructions require checking ".claude/" for session directories
     And its instructions require reading "DIARY.md" for a recap
-    And its instructions require reading "PEDRO.md" for user profiling
+    And its instructions require reading "~/.claude/PEDRO.md" for user profiling
 
   Scenario: The skill opens a new session directory
     Given the "setup" skill
