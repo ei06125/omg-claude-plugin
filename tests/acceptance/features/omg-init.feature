@@ -75,6 +75,7 @@ Feature: omg-init
     Given the "init" skill
     Then its instructions require CLAUDE.md to forward to AGENTS.md through a relative link
     And its instructions require CLAUDE.md to state that AGENTS.md is authoritative
+    And its instructions require preserving root CLAUDE.md guidance before replacement
     And its instructions require preserving nested CLAUDE.md instructions
 
   Scenario: The skill verifies its result

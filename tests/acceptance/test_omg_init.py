@@ -239,6 +239,16 @@ def then_claude_says_authoritative(skill):
     assert_matches(r"states that AGENTS\.md is authoritative", skill)
 
 
+@then("its instructions require preserving root CLAUDE.md guidance before replacement")
+def then_preserves_root_guidance(skill):
+    assert_matches(
+        r"before replacing the root `CLAUDE\.md`, preserve all remaining guidance"
+        r"[^#]*keep Claude-specific instructions in the root `CLAUDE\.md`"
+        r"[^#]*move shared repository guidance to `\.agents/Governance/`",
+        skill,
+    )
+
+
 @then("its instructions require preserving nested CLAUDE.md instructions")
 def then_preserves_nested(skill):
     assert_matches(r"preserve nested directory-specific CLAUDE instructions", skill)

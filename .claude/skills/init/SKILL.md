@@ -72,7 +72,9 @@ Add `## Governance` and point to `[.agents/Governance/](.agents/Governance/)` fo
 
 ### CLAUDE.md
 
-Create or replace the root file with a short notice that forwards Claude to `AGENTS.md` through a relative Markdown link and states that AGENTS.md is authoritative. Preserve nested directory-specific CLAUDE instructions and forward only their shared rules to the nearest applicable AGENTS file.
+Before replacing the root `CLAUDE.md`, preserve all remaining guidance after moving Technical material. Keep Claude-specific instructions in the root `CLAUDE.md` and move shared repository guidance to `.agents/Governance/`. Link the relevant governance documents from the `AGENTS.md` Governance section so agents can find the migrated rules. Preserve the scope of each rule, and confirm each migrated rule is in its destination before removing the original.
+
+Write a short notice in the root file that forwards Claude to `AGENTS.md` through a relative Markdown link and states that AGENTS.md is authoritative. Preserve nested directory-specific CLAUDE instructions in place.
 
 ## Verify
 
