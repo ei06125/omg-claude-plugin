@@ -9,7 +9,7 @@
 `/omg:setup [session-name]` starts a working session. It checks that the access the owner's work needs is in place
 (GitHub through the `gh` CLI, Atlassian and Slack through their MCP tools, all behind personal access tokens in
 environment variables), runs the project's own agent setup when the project declares one, reads the workspace's
-`DIARY.md` and `PEDRO.md`, and opens a new `session-*` directory in `.claude/`. It is the user-level `/setup` skill
+`DIARY.md` and `~/.claude/PEDRO.md`, and opens a new `session-*` directory in `.claude/`. It is the user-level `/setup` skill
 moved into the plugin, adapted only where a plugin skill differs: it is namespaced (`/omg:setup`) and it uses the
 real `$ARGUMENTS` placeholder for the optional session name.
 
@@ -34,7 +34,7 @@ the workspace's diary and profile are read before any work begins.
 | 3 | The skill checks that the required personal access tokens exist in environment variables | Structural scenario | Yes |
 | 4 | The skill checks access to GitHub through the `gh` CLI, and to Atlassian (Confluence, Jira) and Slack through their MCP tools | Structural scenario | Yes |
 | 5 | The skill determines the active `AGENTNAME`, compares it case-insensitively with the agent name declared in the project's `CLAUDE.md`, and when they match runs the project-local `.claude/skills/setup-$AGENTNAME/SKILL.md` once; otherwise it skips it | Structural scenario | Yes |
-| 6 | The skill checks `.claude/` for existing session directories, reads `DIARY.md` for a recap and `PEDRO.md` for user profiling | Structural scenario | Yes |
+| 6 | The skill checks `.claude/` for existing session directories, reads `DIARY.md` for a recap and `~/.claude/PEDRO.md` for user profiling | Structural scenario | Yes |
 | 7 | The skill creates `session-$DATETIME` when no argument is given, and `session-$ARGUMENTS/` when one is | Structural scenario | Yes |
 | 8 | The skill uses the `$ARGUMENTS` placeholder and no unresolved `{{ARGUMENT}}` template | Structural scenario | Yes |
 | 9 | The skill states its global rules: never print the tokens, prefer scripts to autonomous actions, iterate on scripts and add tests, and set up gitleaks and other secret detection in a Git repository | Structural scenario | Yes |
