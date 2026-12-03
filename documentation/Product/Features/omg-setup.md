@@ -1,6 +1,6 @@
 # omg-setup
 
-- **Status:** In development, awaiting owner acceptance
+- **Status:** Accepted
 - **Executable spec:** `tests/acceptance/features/omg-setup.feature`
 - **Implementation:** `.claude/skills/setup/SKILL.md`
 
