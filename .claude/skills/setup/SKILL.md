@@ -27,7 +27,7 @@ Check the current workspace and setup session.
   not exist.
 - Check .claude/ dir for session-$DATETIME dirs.
 - Check for DIARY.md file (read for recap)
-- Check for PEDRO.md file (read for user profiling)
+- Check for ~/.claude/PEDRO.md file (read for user profiling)
 - Create a new session-$DATETIME if "$ARGUMENTS" is empty.
 - Otherwise, create a "session-$ARGUMENTS/" dir in .claude for new session.
 
