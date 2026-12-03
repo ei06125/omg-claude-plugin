@@ -1,6 +1,6 @@
 # omg-delegate
 
-- **Status:** In development, awaiting owner acceptance
+- **Status:** Accepted
 - **Executable spec:** `tests/acceptance/features/omg-delegate.feature` (fake sbx, runs in CI) and
   `tests/acceptance/features/omg-delegate-sbx.feature` (real sbx, tagged `@sbx`, local only)
 - **Implementation:** `sources/omg_delegate/`, `.mcp.json`, `.claude/skills/delegate/SKILL.md` and
