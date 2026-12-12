@@ -1,6 +1,6 @@
 # omg-git-submit
 
-- **Status:** In development, awaiting owner acceptance
+- **Status:** Accepted
 - **Executable spec:** `tests/acceptance/features/omg-git-submit.feature`
 - **Implementation:** `.claude/skills/git-submit/SKILL.md`
 
